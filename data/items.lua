@@ -2335,6 +2335,16 @@ return {
 
 	},
 
+	-- La hotte de vendange (MyCity_Vineyard) : portée au dos tant qu'on l'a
+	-- (MyCity_CoreV2, CarryItems), il la faut pour couper les grappes.
+	-- Importée par Transistep.
+	['grapebag'] = {
+		label = 'Hotte de vendange',
+		weight = 2500,
+		stack = false,
+		close = true,
+	},
+
 	-- Produit intermédiaire du vignoble (MyCity_Vineyard), jusqu'à la ligne
 	-- d'embouteillage : contenu et note dans les metadata, un tonnelet = un
 	-- lot de 6 bouteilles, porté à deux mains
