@@ -3877,6 +3877,15 @@ return {
 		weight = 1000,
 		stack = false,
 	},
+	-- Les impôts validés d'une entreprise (MyCity_Tab, Impôts), pris au point patron de
+	-- l'entreprise et remis au banquier du Pacific Standard (MyCity_CoreV2
+	-- Server/Jobs/GovernmentTaxes.lua). metadata : amount, job, weeks, label, description.
+	['tax_briefcase'] = {
+		label = 'Mallette des impôts',
+		weight = 3000,
+		stack = false,
+		close = true,
+	},
 
 
 
