@@ -28,6 +28,14 @@ $gridGap: 0.3rem;
 }
 
 // an inventory and what sits under it; both start at the same height whatever that is
+// the VIP rank and the MC Coins, side by side on the right of the inventory's name
+.inventory-head-side {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
 .inventory-side {
   display: flex;
   flex-direction: column;

@@ -428,6 +428,21 @@ RegisterNetEvent('ox_inventory:refreshSlotCount', function(data)
 	})
 end)
 
+-- Le rang VIP du joueur (MyCity_CoreV2, Server/Modules/Vip.lua), affiché à gauche
+-- des MC Coins : l'état « vip » de son joueur, 0 à 3.
+local function sendVip(rank)
+    SendNUIMessage({
+        action = 'MyCity:Vip:Update',
+        data = {
+            vip = tonumber(rank) or 0
+        }
+    })
+end
+
+AddStateBagChangeHandler('vip', ('player:%s'):format(cache.serverId), function(_, _, value)
+    sendVip(value)
+end)
+
 RegisterNetEvent('MyCity_Inventory:Coins:Update', function(coins)
     SendNUIMessage({
         action = 'MyCity:Coin:Update',
@@ -435,6 +450,8 @@ RegisterNetEvent('MyCity_Inventory:Coins:Update', function(coins)
             myCityCoin = coins
         }
     })
+    -- posé avant le chargement de la page : on le renvoie avec les MC Coins
+    sendVip(LocalPlayer.state.vip)
 end)
 
 return Inventory

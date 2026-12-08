@@ -14,13 +14,22 @@ const PAGE_SIZE = 30;
 const kg = (grams: number) => (grams / 1000).toFixed(2);
 
 // the player's MyCity coins, on the right of their name (MyCity_UI's .mc-balance)
-const McCoins = observer(() => (
-  <div className="mc-balance">
-    <span>MC</span>
-    <b>{myCityCoinStore.cityCoin}</b>
-    <img src={McCoin} alt="" />
-  </div>
-));
+// their VIP rank on its left when they have one (a MyCity_UI .mc-tag)
+const VIP_NAMES = ['', 'VIP Silver', 'VIP Gold', 'VIP Diamant'];
+
+const McCoins = observer(() => {
+  const vip = VIP_NAMES[myCityCoinStore.vip];
+  return (
+    <div className="inventory-head-side">
+      {vip && <span className="mc-tag mc-tag--accent">{vip}</span>}
+      <div className="mc-balance">
+        <span>MC</span>
+        <b>{myCityCoinStore.cityCoin}</b>
+        <img src={McCoin} alt="" />
+      </div>
+    </div>
+  );
+});
 
 /**
  * One inventory: a see-through MyCity_UI box (.mc-float--glass) with its head (.mc-inv-head: the name, the weight)

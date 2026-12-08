@@ -125,6 +125,10 @@ const App: React.FC = () => {
     myCityCoinStore.update(data.myCityCoin);
   });
 
+  useNuiEvent<{ vip: number }>('MyCity:Vip:Update', (data) => {
+    myCityCoinStore.updateVip(data.vip);
+  });
+
   return (
     <div className="app-wrapper mc-root" data-mc-nav="off">
       <InventoryComponent />
