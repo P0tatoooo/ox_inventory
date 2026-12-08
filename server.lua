@@ -509,7 +509,8 @@ lib.addCommand({'additem', 'giveitem'}, {
 	params = {
 		{ name = 'target', type = 'playerId', help = 'The player to receive the item' },
 		{ name = 'item', type = 'string', help = 'The name of the item' },
-		{ name = 'count', type = 'number', help = 'The amount of the item to give', optional = true }
+		{ name = 'count', type = 'number', help = 'The amount of the item to give', optional = true },
+		{ name = 'durability', type = 'number', help = 'Durability of the item in percent (0-100)', optional = true }
 	},
 	restricted = 'qbcore.admin',
 }, function(source, args)
@@ -526,6 +527,19 @@ lib.addCommand({'additem', 'giveitem'}, {
 
 		if item.name == "prepaidphone" then
 			metadata = {phoneinfos = "infosdealers"}
+		end
+
+		if args.durability then
+			local percent = math.max(0, math.min(100, args.durability))
+			metadata = metadata or {}
+
+			-- Items that degrade over time store an expiry timestamp, not a percentage:
+			-- Items.Metadata would replace a bare 1-100 value with a full lifetime.
+			if item.degrade and percent > 0 then
+				metadata.durability = os.time() + math.floor(item.degrade * 60 * percent / 100)
+			else
+				metadata.durability = percent
+			end
 		end
 
 		local success, response = Inventory.AddItem(inventory, item.name, count, metadata)
