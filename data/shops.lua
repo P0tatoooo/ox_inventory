@@ -322,7 +322,7 @@ return {
 		--[[blip = {
 			id = 403, colour = 69, scale = 0.8
 		},]] inventory = {
-			{ name = 'taxiticket', price = 0 },
+			--{ name = 'taxiticket', price = 0 },
 			{ name = 'restaurationticket', price = 0 },
 			{ name = 'healticket', price = 0 },
 			{ name = 'reparationticket', price = 0 },
