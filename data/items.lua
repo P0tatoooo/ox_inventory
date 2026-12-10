@@ -3619,7 +3619,7 @@ return {
 		close = true,
 	},
 
-	["attach_guard"] = {
+	["smg_guard"] = {
 		label = "Garde-main d'Arme Automatique",
 		description = "Pièce de rechange : toutes les mitraillettes et armes d'assaut",
 		weight = 1000,
@@ -3627,7 +3627,7 @@ return {
 		close = true,
 	},
 
-    ["attach_grip"] = {
+    ["smg_grip"] = {
 		label = "Poignée d'Arme Automatique",
 		description = "Pièce de rechange : toutes les mitraillettes et armes d'assaut",
 		weight = 1000,
