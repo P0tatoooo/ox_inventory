@@ -3823,7 +3823,7 @@ return {
 	},
 	-- MyCity_CopperTheft : vol de cuivre dans les armoires électriques de rue
 	['wirecutter'] = {
-		label = 'Pince Coupe-Câble',
+		label = 'Pince Coupante',
 		weight = 900,
 		stack = false,
 		consume = 0,
