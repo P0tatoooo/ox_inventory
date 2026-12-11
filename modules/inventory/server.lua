@@ -40,6 +40,13 @@ function OxInventory:closeInventory(noEvent)
 	self.currentShop = nil
 	self.containerSlot = nil
 
+	-- MyCity: the clothes tab of what was open (a storage's, a searched player's), Inventory.OpenClothesTab
+	if self.openClothes then
+		local tab = Inventories[self.openClothes]
+		if tab and tab.wearer ~= self.id then tab.openedBy[self.id] = nil end
+		self.openClothes = nil
+	end
+
 	if not noEvent then
 		TriggerClientEvent('ox_inventory:closeInventory', self.id, true)
 	end
@@ -776,6 +783,14 @@ function Inventory.UpdateVehicle(oldPlate, newPlate)
 	local trunk = Inventory(('trunk%s'):format(oldPlate))
 	local glove = Inventory(('glove%s'):format(oldPlate))
 
+	-- MyCity: their clothes tabs follow (Inventory.GetClothesTab), once the vehicle's own inventories are renamed
+	CreateThread(function()
+		for _, prefix in ipairs({ 'trunk', 'glove' }) do
+			local ok, err = pcall(Inventory.RenameClothesTab, prefix .. oldPlate, prefix .. newPlate)
+			if not ok then lib.print.error(('clothes tab of %s%s not renamed to %s%s: %s'):format(prefix, oldPlate, prefix, newPlate, err)) end
+		end
+	end)
+
 	if trunk then
 		Inventory.CloseAll(trunk)
 
@@ -1251,6 +1266,21 @@ function Inventory.AddItem(inv, item, count, metadata, slot, cb, quiet)
 
 	if not inv?.slots then return false, 'invalid_inventory' end
 
+	-- MyCity: clothes are bound to their owner: given to a player they go to their « Vêtements » tab, any other
+	-- inventory refuses them (Inventory.GetDressing)
+	-- (a storage or a trash: its clothes tab, Inventory.GetClothesTab)
+	if Inventory.BoundClothes[item.name] and inv.type ~= 'clothing' and inv.type ~= 'dressing' and inv.type ~= 'clothes' then
+		local tab = inv.player and Inventory.GetDressing(inv) or Inventory.GetClothesTab(inv)
+
+		if not tab then
+			lib.print.warn(('AddItem: %s refused in "%s" (clothes only go to a clothes tab, %s asked)'):format(item.name, inv.id, GetInvokingResource() or 'ox_inventory'))
+			if cb then return cb(false, 'clothes_bound') end
+			return false, 'clothes_bound'
+		end
+
+		inv, slot = tab, nil
+	end
+
 	local toSlot, slotMetadata, slotCount
 	local success, response = false
 	count = math.floor(count + 0.5)
@@ -1701,6 +1731,8 @@ local TriggerEventHooks = require 'modules.hooks.server'
 ---@param data SwapSlotData
 local function dropItem(source, playerInventory, fromData, data)
     if not fromData then return end
+	-- MyCity: clothes are bound to their owner (an old one in the player's slots: to the « Vêtements » tab first)
+	if Inventory.BoundClothes[fromData.name] then return false, 'clothes_bound' end
 
 	local toData = table.clone(fromData)
 	toData.slot = data.toSlot
@@ -1779,17 +1811,23 @@ lib.callback.register('ox_inventory:swapItems', function(source, data)
 	if not playerInventory then return end
 
 	-- MyCity: `clothing` is always the player's own worn clothes (Inventory.GetClothing), next to whatever is open
+	-- and `dressing` the clothes they own and do not wear (the « Vêtements » tab, Inventory.GetDressing)
 	local function sideInventory(invType)
 		if invType == 'player' then return playerInventory end
 		if invType == 'clothing' then return Inventory.GetClothing(playerInventory) end
+		if invType == 'dressing' then return Inventory.GetDressing(playerInventory) end
+		-- `clothes`: the clothes tab of the other side (a storage's, a searched player's « Vêtements »)
+		if invType == 'clothes' then return Inventory.OpenClothesTab(playerInventory) end
 		return Inventory(playerInventory.open)
 	end
 
 	local toInventory = sideInventory(data.toType)
 	local fromInventory = sideInventory(data.fromType)
 
-	-- dropping on the ground goes through the player's own slots (dropItem): take the piece off first
-	if data.fromType == 'clothing' and data.toType == 'newdrop' then return false end
+	-- dropping on the ground goes through the player's own slots (dropItem): clothes are never dropped
+	if (data.fromType == 'clothing' or data.fromType == 'dressing' or data.fromType == 'clothes') and data.toType == 'newdrop' then
+		return false, 'clothes_bound'
+	end
 
 	if not fromInventory or not toInventory then
 		playerInventory:closeInventory()
@@ -1818,6 +1856,27 @@ lib.callback.register('ox_inventory:swapItems', function(source, data)
 	local fromOtherPlayer = fromInventory.player and fromInventory ~= playerInventory
 	local toOtherPlayer = toInventory.player and toInventory ~= playerInventory
 	local toData = toInventory.items and toInventory.items[data.toSlot] or nil
+
+	-- MyCity: clothes are bound to their owner (Inventory.BoundClothes): they only go to the player's own clothing
+	-- slots and « Vêtements » tab, which takes nothing else. An old piece left in a stash can still be taken out.
+	-- Inside another character's clothes (a searched player's « Vêtements »): nothing moves either. A clothes tab has
+	-- no slot past its last.
+	do
+		local refusal = Inventory.ClothesMoveRefusal(playerInventory, nil, fromInventory, toInventory)
+
+		if not refusal and (toInventory.type == 'dressing' or toInventory.type == 'clothes')
+			and (type(data.toSlot) ~= 'number' or data.toSlot % 1 ~= 0 or data.toSlot < 1 or data.toSlot > toInventory.slots) then
+			refusal = 'clothes_bound'
+		end
+
+		if not refusal and not sameInventory then
+			local moving = fromInventory.items and fromInventory.items[data.fromSlot]
+			refusal = Inventory.ClothesMoveRefusal(playerInventory, moving, fromInventory, toInventory)
+				or Inventory.ClothesMoveRefusal(playerInventory, toData, toInventory, fromInventory)
+		end
+
+		if refusal then return false, refusal end
+	end
 
 	if not sameInventory and (fromInventory.type == 'policeevidence' or (toInventory.type == 'policeevidence' and toData)) then
 		local group, rank = server.hasGroup(playerInventory, shared.police)
@@ -2057,6 +2116,10 @@ lib.callback.register('ox_inventory:swapItems', function(source, data)
 
 			fromInventory.items[data.fromSlot] = fromData
 			toInventory.items[data.toSlot] = toData
+
+			-- MyCity: a copy of another character's saved outfit, taken into this character's clothes: theirs now
+			Inventory.AdoptOutfit(toInventory, toData)
+			Inventory.AdoptOutfit(fromInventory, fromData)
 
 			if fromInventory.changed ~= nil then fromInventory.changed = true end
 			if toInventory.changed ~= nil then toInventory.changed = true end
@@ -2518,7 +2581,8 @@ local function saveInventories(clearInventories)
     if not clearInventories then return end
 
     for _, inv in pairs(Inventories) do
-        if not inv.open and not inv.player and inv.type ~= 'clothing' then
+        if not inv.open and not inv.player and inv.type ~= 'clothing' and inv.type ~= 'dressing'
+			and not (inv.type == 'clothes' and next(inv.openedBy)) then
             -- clear inventory from memory if unused for x minutes, or on entity/netid mismatch
             if inv.type == 'glovebox' or inv.type == 'trunk' then
                 if NetworkGetEntityFromNetworkId(inv.netid) ~= inv.entityId then
@@ -2590,6 +2654,11 @@ RegisterServerEvent('ox_inventory:giveItem', function(slot, target, count)
 		local data = fromInventory.items[slot]
 
 		if not data then return end
+
+		-- MyCity: clothes are bound to their owner (AddItem would put them in the other player's « Vêtements »)
+		if Inventory.BoundClothes[data.name] then
+			return TriggerClientEvent('ox_inventory:clothesBound', fromInventory.id)
+		end
 
 		local item = Items(data.name)
 
@@ -2913,6 +2982,8 @@ function Inventory.CreateTemporaryStash(properties)
 
 	inventory.items, inventory.weight = generateItems(inventory, 'drop', properties.items)
 	inventory.coords = coords
+	-- MyCity: a trash (MyCity_CoreV2 TrashSearch): it has a clothes tab, to throw clothes away (GetClothesTab)
+	inventory.trash = properties.trash == true or nil
 
 	applyInventoryDecayFactor(inventory)
 
@@ -3001,13 +3072,317 @@ exports('GetClothingInventory', function(playerId)
 	return inv and inv.id
 end)
 
---- The character is leaving: its clothes are saved and unloaded with it.
+--- The character is leaving: its clothes (worn, and in the « Vêtements » tab) are saved and unloaded with it.
 function Inventory.RemoveClothing(playerInv)
-	local inv = playerInv and playerInv.owner and Inventories[('clothing:%s'):format(playerInv.owner)]
-	if not inv then return end
+	if not playerInv or not playerInv.owner then return end
 
-	inv.openedBy = {}
-	Inventory.Remove(inv)
+	for _, prefix in ipairs({ 'clothing', 'dressing' }) do
+		local inv = Inventories[('%s:%s'):format(prefix, playerInv.owner)]
+
+		if inv then
+			inv.openedBy = {}
+			Inventory.Remove(inv)
+		end
+	end
+end
+
+--- MyCity: the clothes a character owns and does not wear, as items, bound to them: the « Vêtements » tab of their
+--- inventory screen. One inventory per character, `dressing:<citizenid>` (saved as a stash `dressing` owned by the
+--- citizenid). Nobody else sees it (it is never another inventory's right side), nothing leaves it but to the
+--- character's worn slots (`clothing:<citizenid>`), and it takes clothes only (Inventory.ClothesMoveRefusal);
+--- clothes added to a player by any script land in it (Inventory.AddItem). MyCity_Appearance moves the pieces
+--- between it and the worn slots. Its items weigh nothing for the character: its weight is unlimited.
+Inventory.BoundClothes = { clothing = true, outfit = true }
+
+--- A clothes inventory loaded once even when two players open it together (Create yields on the database: the second
+--- would make a second object and the first player would watch an orphan): the second waits for the first.
+local loading = {}
+
+function Inventory.LoadOnce(id, create)
+	while loading[id] do Wait(0) end
+	if Inventories[id] then return Inventories[id] end
+
+	loading[id] = true
+	local ok, inv = pcall(create)
+	loading[id] = nil
+
+	if not ok then
+		lib.print.error(('%s not loaded: %s'):format(id, inv))
+		return
+	end
+
+	return inv
+end
+
+local DRESSING_WEIGHT = 1000000000
+
+---@param playerInv inventory
+---@return OxInventory?
+function Inventory.GetDressing(playerInv)
+	playerInv = Inventory(playerInv) --[[@as OxInventory]]
+	if not playerInv or not playerInv.player or not playerInv.owner then return end
+
+	local id = ('dressing:%s'):format(playerInv.owner)
+	local inv = Inventories[id] or Inventory.LoadOnce(id, function()
+		return Inventory.Create('dressing', 'Vêtements', 'dressing', shared.dressingslots, 0, DRESSING_WEIGHT, playerInv.owner)
+	end)
+
+	if inv then
+		inv.wearer = playerInv.id
+		inv.openedBy[playerInv.id] = true
+	end
+
+	return inv
+end
+
+exports('GetDressingInventory', function(playerId)
+	local inv = Inventory.GetDressing(playerId)
+	return inv and inv.id
+end)
+
+--- Why `item` may not go from `fromInv` to `toInv` for this player (a locale key), or nil.
+---@param playerInv OxInventory
+---@param item table?
+---@param fromInv OxInventory
+---@param toInv OxInventory
+---@return string?
+function Inventory.ClothesMoveRefusal(playerInv, item, fromInv, toInv)
+	local own = function(inv) return (inv.type == 'clothing' or inv.type == 'dressing') and inv.owner == playerInv.owner end
+	local clothesSide = function(inv) return inv.type == 'clothing' or inv.type == 'dressing' end
+
+	-- another character's worn clothes or « Vêtements »: nothing in or out, whatever it is (the vest too)
+	if (clothesSide(fromInv) and not own(fromInv)) or (clothesSide(toInv) and not own(toInv)) then return 'clothes_bound' end
+
+	if not item or not item.name then return end
+
+	if Inventory.BoundClothes[item.name] then
+		-- out of another player's slots, or anywhere but a clothes tab (own worn slots / « Vêtements », a storage's)
+		if (fromInv.player and fromInv ~= playerInv) or not (own(toInv) or toInv.type == 'clothes') then return 'clothes_bound' end
+	elseif toInv.type == 'dressing' or toInv.type == 'clothes' then
+		return 'dressing_clothes_only'
+	end
+end
+
+--- MyCity: the inventories with a clothes tab of their own: storages, and trash (a dumpster, a temp stash made as
+--- a trash: CreateTemporaryStash `trash`). Never the ground, a shop, a bench, a bag, police evidence.
+local CLOTHES_TAB_TYPES = { stash = true, trunk = true, glovebox = true, dumpster = true }
+
+---@param inv OxInventory
+function Inventory.HasClothesTab(inv)
+	return inv ~= nil and (CLOTHES_TAB_TYPES[inv.type] or inv.trash == true) or false
+end
+
+--- The clothes tab of a storage or a trash, `clothes:<its id>` (a stash of its own, no owner, 25 slots, no
+--- weight). Its clothes are anyone's who opens it; a trash's are not saved (thrown away).
+---@return OxInventory?
+function Inventory.GetClothesTab(parent)
+	parent = Inventory(parent) --[[@as OxInventory]]
+	if not parent or not Inventory.HasClothesTab(parent) then return end
+
+	local id = ('clothes:%s'):format(parent.id)
+	local tab = Inventories[id]
+
+	if not tab then
+		local thrown = parent.datastore == true
+		tab = Inventory.LoadOnce(id, function()
+			local made = Inventory.Create(id, 'Vêtements', 'clothes', shared.dressingslots, 0, DRESSING_WEIGHT, false, thrown and {} or nil)
+			if made and thrown then made.datastore = true end
+			return made
+		end)
+	end
+
+	return tab
+end
+
+--- The clothes tab of what this player has open on the other side: a storage's, or a searched player's
+--- « Vêtements » (shown, never taken from: Inventory.ClothesMoveRefusal).
+---@param playerInv OxInventory
+---@return OxInventory?
+function Inventory.OpenClothesTab(playerInv)
+	local right = playerInv and playerInv.open and Inventory(playerInv.open)
+	if not right or right == playerInv then return end
+	if right.player then return Inventory.GetDressing(right) end
+	return Inventory.GetClothesTab(right)
+end
+
+--- A trunk / glovebox renamed (UpdateVehicle: a fake plate on, or off): its clothes tab follows, unless a tab already
+--- exists under the new name (another car with that plate): then it waits under the old one.
+local function renameClothesTab(oldParentId, newParentId)
+	local oldId, newId = ('clothes:%s'):format(oldParentId), ('clothes:%s'):format(newParentId)
+	local hasClothes = function(inv) return inv ~= nil and next(inv.items) ~= nil end
+
+	-- clothes already under the new name (another car with that plate): this tab waits under its old one
+	if hasClothes(Inventories[newId]) then return end
+	-- a row under the new name: clothes in it (another car's), or empty (a tab opened once, it gives way)
+	local row = MySQL.single.await('SELECT data FROM ox_inventory WHERE owner = ? AND name = ?', { '', newId })
+	local data = row and row.data
+	if data and data ~= '[]' and data ~= 'null' then return end
+	local saved = row ~= nil
+
+	-- in memory, without yielding: the tab is the truth, saved under its new name; an empty one opened meanwhile
+	-- under the new plate gives way
+	local tab, empty = Inventories[oldId], Inventories[newId]
+
+	if empty and not hasClothes(empty) then
+		Inventory.CloseAll(empty)
+		Inventories[newId] = nil
+	end
+
+	if tab then
+		Inventory.CloseAll(tab)
+		Inventories[oldId] = nil
+		tab.id, tab.dbId, tab.changed = newId, newId, true
+		Inventories[newId] = tab
+	end
+
+	-- the saved row follows; an empty one under the new name gives way first. If a save of the tab in memory wrote the
+	-- new name meanwhile (the move is then ignored), the old row left behind goes: it is the same clothes.
+	if saved then MySQL.update.await('DELETE FROM ox_inventory WHERE owner = ? AND name = ?', { '', newId }) end
+	MySQL.update.await('UPDATE IGNORE ox_inventory SET name = ? WHERE owner = ? AND name = ?', { newId, '', oldId })
+	if tab then MySQL.update.await('DELETE FROM ox_inventory WHERE owner = ? AND name = ?', { '', oldId }) end
+end
+
+Inventory.RenameClothesTab = renameClothesTab
+
+--- MyCity: every `name` item whose metadata[key] is `value`, wherever it is - the loaded inventories, then the ones
+--- saved in the database (ox_inventory rows: « Vêtements », worn clothes, storages' clothes tabs, stashes) - gets
+--- `metadata` (the keys listed in `keep` stay the copy's own), or is removed when metadata is false. MyCity_Appearance:
+--- a saved outfit updated, renamed or deleted in the wardrobe, its outfit items follow (metadata.outfitId).
+--- Players' own slots in the database are not searched: clothes never stay there (MoveClothesToDressing).
+---@param name string
+---@param key string
+---@param value string|number
+---@param metadata table|false
+---@param keep? string[]
+---@return string[] the ids of the loaded inventories changed
+function Inventory.UpdateItemsWhere(name, key, value, metadata, keep)
+	if type(name) ~= 'string' or type(key) ~= 'string' or (type(value) ~= 'string' and type(value) ~= 'number') then return {} end
+
+	local function copyOf(old)
+		local new = table.clone(metadata)
+		for _, k in ipairs(keep or {}) do new[k] = old[k] end
+		return new
+	end
+
+	local changed, changedSet = {}, {}
+
+	-- the loaded ones, without yielding
+	local function memoryPass()
+		for id, inv in pairs(Inventories) do
+			for slot, item in pairs(inv.items) do
+				if item.name == name and type(item.metadata) == 'table' and item.metadata[key] == value then
+					if metadata then
+						Inventory.SetMetadata(inv, slot, copyOf(item.metadata))
+					else
+						Inventory.RemoveItem(inv, name, item.count, nil, slot, nil, true)
+					end
+
+					if not changedSet[id] then
+						changedSet[id] = true
+						changed[#changed + 1] = id
+					end
+				end
+			end
+		end
+	end
+
+	memoryPass()
+
+	-- the saved ones not loaded (a loaded one is saved from memory, already changed above); clothes only live in the
+	-- clothes rows (worn, « Vêtements », a storage's clothes tab)
+	local needle = ('%%"%s":%s%%'):format(key, json.encode(value))
+	local rows = Inventory.BoundClothes[name]
+		and MySQL.query.await("SELECT owner, name, data FROM ox_inventory WHERE (name IN ('clothing', 'dressing') OR name LIKE 'clothes:%') AND data LIKE ?", { needle })
+		or MySQL.query.await('SELECT owner, name, data FROM ox_inventory WHERE data LIKE ?', { needle })
+
+	for _, row in ipairs(rows or {}) do
+		local id = (row.owner and row.owner ~= '') and ('%s:%s'):format(row.name, row.owner) or row.name
+
+		-- written only if the row is still what was read (a save meanwhile: read again, at most three times)
+		for _ = 1, 3 do
+			if Inventories[id] then break end
+
+			local ok, items = pcall(json.decode, row.data)
+			if not ok or type(items) ~= 'table' then break end
+
+			local kept, touched = {}, false
+
+			for _, item in pairs(items) do
+				if type(item) == 'table' and item.name == name and type(item.metadata) == 'table' and item.metadata[key] == value then
+					touched = true
+					if metadata then
+						item.metadata = copyOf(item.metadata)
+						kept[#kept + 1] = item
+					end
+				else
+					kept[#kept + 1] = item
+				end
+			end
+
+			if not touched then break end
+
+			local written = MySQL.update.await('UPDATE ox_inventory SET data = ? WHERE owner <=> ? AND name = ? AND data <=> ?',
+				{ next(kept) and json.encode(kept) or nil, row.owner, row.name, row.data })
+			if (tonumber(written) or 0) > 0 then break end
+
+			row.data = MySQL.scalar.await('SELECT data FROM ox_inventory WHERE owner <=> ? AND name = ?', { row.owner, row.name })
+			if not row.data then break end
+		end
+	end
+
+	-- loaded meanwhile (while the database answered): they are changed in memory too
+	memoryPass()
+
+	return changed
+end
+
+exports('UpdateItemsWhere', Inventory.UpdateItemsWhere)
+
+--- MyCity: an outfit item that is a copy of a character's saved outfit (MyCity_Appearance: metadata.outfitId and
+--- outfitOwner), now in another character's own clothes (worn, « Vêtements »): it is theirs, it no longer follows
+--- that saved outfit (its owner could otherwise change or delete what someone else wears).
+---@param inv OxInventory
+---@param slotData table?
+function Inventory.AdoptOutfit(inv, slotData)
+	if not slotData or slotData.name ~= 'outfit' or type(slotData.metadata) ~= 'table' then return end
+	local owner = slotData.metadata.outfitOwner
+	if not owner or (inv.type ~= 'clothing' and inv.type ~= 'dressing') or inv.owner == owner then return end
+
+	local metadata = table.clone(slotData.metadata)
+	metadata.outfitId, metadata.outfitOwner = nil, nil
+	slotData.metadata = metadata
+end
+
+--- Clothes found in a player's own slots (from before the « Vêtements » tab, or put there by a script): moved to
+--- their tab, quietly. Those it has no room for stay where they are.
+---@param playerInv OxInventory
+function Inventory.MoveClothesToDressing(playerInv)
+	local dressing = Inventory.GetDressing(playerInv)
+	if not dressing then return end
+
+	local moved = {}
+
+	for slot, data in pairs(playerInv.items) do
+		if Inventory.BoundClothes[data.name] then
+			local emptySlot = Inventory.GetEmptySlot(dressing)
+			if not emptySlot then
+				lib.print.warn(('"%s" (%s): « Vêtements » full, clothes left in the inventory'):format(playerInv.label, playerInv.owner))
+				break
+			end
+
+			Inventory.SetSlot(dressing, Items(data.name), data.count, table.clone(data.metadata or {}), emptySlot, true)
+			playerInv.weight -= data.weight
+			playerInv.items[slot] = nil
+			moved[#moved + 1] = { item = { slot = slot }, inventory = playerInv.id }
+		end
+	end
+
+	if #moved > 0 then
+		playerInv.changed = true
+		dressing.changed = true
+		if server.syncInventory then server.syncInventory(playerInv) end
+		playerInv:syncSlotsWithPlayer(moved, playerInv.weight)
+	end
 end
 
 return Inventory

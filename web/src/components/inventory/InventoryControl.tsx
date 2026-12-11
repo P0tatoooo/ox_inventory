@@ -20,6 +20,8 @@ const InventoryControl: React.FC = () => {
     accept: 'SLOT',
     drop: (source) => {
       source.inventory === 'player' && onUse(source.item);
+      // MyCity: clothes from the « Vêtements » tab are put on (MyCity_Appearance server wearFromDressing)
+      source.inventory === 'dressing' && fetchNui('clothingWear', source.item.slot);
     },
   }));
 

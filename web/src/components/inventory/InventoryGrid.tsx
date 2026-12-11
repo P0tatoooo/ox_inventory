@@ -35,16 +35,24 @@ const McCoins = observer(() => {
  * One inventory: a see-through MyCity_UI box (.mc-float--glass) with its head (.mc-inv-head: the name, the weight)
  * over the grid of slots (.mc-inv-grid). What goes under it (the buttons, the key hints) is a box of its own.
  */
-const InventoryGrid: React.FC<{ inventory: Inventory; BelowComponent?: JSX.Element; mcCoin?: boolean }> = ({
-  inventory,
-  BelowComponent,
-  mcCoin = false,
-}) => {
+const InventoryGrid: React.FC<{
+  inventory: Inventory;
+  BelowComponent?: JSX.Element;
+  mcCoin?: boolean;
+  /** MyCity: tabs in place of the inventory's name (the player's panel: Inventaire / Vêtements) */
+  tabs?: JSX.Element;
+  /** MyCity: what the bar shows instead of the weight (the « Vêtements » tab: slots used, it weighs nothing) */
+  fill?: { percent: number; label: string };
+  /** MyCity: shown only, nothing taken nor put (a searched player's « Vêtements ») */
+  readOnly?: boolean;
+}> = ({ inventory, BelowComponent, mcCoin = false, tabs, fill, readOnly }) => {
   const weight = useMemo(
     () => (inventory.maxWeight !== undefined ? Math.floor(getTotalWeight(inventory.items) * 1000) / 1000 : 0),
     [inventory.maxWeight, inventory.items]
   );
   const [page, setPage] = useState(0);
+  // another inventory in the same panel (a tab, a stash after a trunk): from its first page
+  useEffect(() => setPage(0), [inventory.id]);
   const containerRef = useRef(null);
   const { ref, entry } = useIntersection({ threshold: 0.5 });
   const isBusy = useAppSelector((state) => state.inventory.isBusy);
@@ -60,12 +68,12 @@ const InventoryGrid: React.FC<{ inventory: Inventory; BelowComponent?: JSX.Eleme
       <div className="mc-float mc-float--glass">
         <div className="mc-inv-head">
           <div className="mc-inv-head-row">
-            <div className="mc-title">{inventory.label}</div>
+            {tabs || <div className="mc-title">{inventory.label}</div>}
             {mcCoin && <McCoins />}
           </div>
           <WeightBar
-            percent={inventory.maxWeight ? (weight / inventory.maxWeight) * 100 : 0}
-            label={`${kg(weight)} / ${kg(inventory.maxWeight ?? 0)} kg`}
+            percent={fill ? fill.percent : inventory.maxWeight ? (weight / inventory.maxWeight) * 100 : 0}
+            label={fill ? fill.label : `${kg(weight)} / ${kg(inventory.maxWeight ?? 0)} kg`}
           />
         </div>
         <div
@@ -81,6 +89,7 @@ const InventoryGrid: React.FC<{ inventory: Inventory; BelowComponent?: JSX.Eleme
               inventoryType={inventory.type}
               inventoryGroups={inventory.groups}
               inventoryId={inventory.id}
+              readOnly={readOnly}
             />
           ))}
         </div>

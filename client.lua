@@ -1873,6 +1873,37 @@ RegisterNUICallback('clothingLock', function(slot, cb)
 	if type(slot) == 'number' then TriggerServerEvent('MyCity_Appearance:server:lockSlot', slot) end
 end)
 
+-- MyCity: a double-click (or ctrl + click) in the « Vêtements » tab puts that piece / outfit on (MyCity_Appearance)
+RegisterNUICallback('clothingWear', function(slot, cb)
+	cb(1)
+	if type(slot) == 'number' then TriggerServerEvent('MyCity_Appearance:server:wearFromDressing', slot) end
+end)
+
+-- MyCity: why clothes did not move (Inventory.ClothesMoveRefusal), on a MyCity_HelpCard of the inventory's own
+local CLOTHES_REFUSALS = {
+	clothes_bound = 'Les vêtements se rangent dans un onglet Vêtements (le vôtre, un coffre, un stockage, une poubelle) : jamais au sol, jamais pris ou donnés à un autre joueur.',
+	dressing_clothes_only = 'Un onglet Vêtements ne prend que des vêtements et des tenues.',
+}
+
+local function clothesRefusal(key)
+	local text = CLOTHES_REFUSALS[key]
+	if not text then return false end
+
+	pcall(function()
+		exports.MyCity_HelpCard:Flash({
+			id = 'ox_inventory_clothes', slot = 'ox_inventory_clothes', title = 'Vêtements',
+			notice = { text = text, tone = 'warn' },
+		}, 4000)
+	end)
+
+	return true
+end
+
+RegisterNetEvent('ox_inventory:clothesBound', function()
+	if source == '' then return end
+	clothesRefusal('clothes_bound')
+end)
+
 RegisterNUICallback('useItem', function(slot, cb)
 	useSlot(slot --[[@as number]])
 	cb(1)
@@ -2209,7 +2240,7 @@ RegisterNUICallback('swapItems', function(data, cb)
 	elseif response then
 		if type(response) == 'table' then
 			SendNUIMessage({ action = 'refreshSlots', data = { items = response } })
-		else
+		elseif not clothesRefusal(response) then
 			lib.notify({ type = 'error', description = locale(response) })
 		end
 	end

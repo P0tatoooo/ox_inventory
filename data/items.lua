@@ -2777,7 +2777,6 @@ return {
 		weight = 200,
 		stack = false,
 		close = false,
-		description = 'Un vêtement : glissez-le sur sa case autour du personnage pour le porter.',
 		server = {
 			export = 'MyCity_Appearance.useClothingItem'
 		}
@@ -2790,7 +2789,6 @@ return {
 		weight = 1000,
 		stack = false,
 		close = false,
-		description = 'Une tenue complète : glissez-la sur la case Tenue pour la porter.',
 		server = {
 			export = 'MyCity_Appearance.useClothingItem'
 		}

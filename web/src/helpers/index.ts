@@ -93,27 +93,46 @@ export const findAvailableSlot = (item: Slot, data: ItemData, items: Slot[]) => 
   return stackableSlot || items.find((target) => target.name === undefined);
 };
 
-// MyCity: `clothing` is the worn clothes around the character, a third inventory next to the two panels.
+// MyCity: `clothing` is the worn clothes around the character, a third inventory next to the two panels;
+// `dressing` the clothes the player owns and does not wear, the left panel's « Vêtements » tab.
 const inventoryOfType = (state: State, type: Inventory['type']) =>
   type === InventoryType.PLAYER
     ? state.leftInventory
     : type === InventoryType.CLOTHING
     ? state.clothingInventory
+    : type === InventoryType.DRESSING
+    ? state.dressingInventory
+    : type === InventoryType.CLOTHES
+    ? state.rightClothesInventory
     : state.rightInventory;
+
+/** MyCity: a piece of clothing or an outfit: it lives in the player's « Vêtements » tab, nowhere else. */
+export const isClothes = (name?: string) => name === 'clothing' || name === 'outfit';
 
 export const getTargetInventory = (
   state: State,
   sourceType: Inventory['type'],
-  targetType?: Inventory['type']
+  targetType?: Inventory['type'],
+  sourceName?: string
 ): { sourceInventory: Inventory; targetInventory: Inventory } => ({
   sourceInventory: inventoryOfType(state, sourceType),
-  // without a target (ctrl + click): the player's inventory for the other two, the other panel for the player's
+  // without a target (ctrl + click): the player's inventory for the other two, the other panel for the player's;
+  // clothes go to the player's « Vêtements » tab (a worn piece taken off, a piece taken out of a storage), and from
+  // there to the other side's clothes tab
   targetInventory: targetType
     ? inventoryOfType(state, targetType)
+    : sourceType === InventoryType.DRESSING
+    ? state.rightClothesInventory
+    : isClothes(sourceName)
+    ? state.dressingInventory
     : sourceType === InventoryType.PLAYER
     ? state.rightInventory
     : state.leftInventory,
 });
+
+/** MyCity: the other side has a clothes tab clothes can be put in (a storage's, a trash's; not a searched player's). */
+export const canPutClothesAcross = (state: State) =>
+  !!state.rightClothesInventory.id && !state.rightClothesInventory.readOnly;
 
 export const itemDurability = (metadata: any, curTime: number) => {
   // sorry dunak

@@ -65,6 +65,8 @@ function server.setPlayerInventory(player, data)
 
 		if server.syncInventory then server.syncInventory(inv) end
 		TriggerClientEvent('ox_inventory:setPlayerInventory', player.source, Inventory.Drops, inventory, totalWeight, inv.player)
+		-- MyCity: clothes in the character's own slots go to their « Vêtements » tab (Inventory.GetDressing)
+		Inventory.MoveClothesToDressing(inv)
 	end
     TriggerEvent('MyCity_CoreV2:MCCoins:UpdateSv', player.source)
 end
@@ -176,6 +178,10 @@ local function openInventory(source, invType, data, ignoreSecurityChecks)
 
 		if not right then return end
 
+		-- MyCity: a character's clothes (worn, « Vêtements ») are never the other side of anyone's screen, whatever
+		-- the open asked for: they come with the player's own inventory (Inventory.GetClothing / GetDressing)
+		if right.type == 'clothing' or right.type == 'dressing' or right.type == 'clothes' then return false end
+
 		if not ignoreSecurityChecks and right.groups and not server.hasGroup(left, right.groups) then return end
 
 		local hookPayload = {
@@ -208,8 +214,21 @@ local function openInventory(source, invType, data, ignoreSecurityChecks)
 		left:openInventory(left)
 	end
 
-	-- MyCity: the worn clothes, in the slots around the character (Inventory.GetClothing)
+	-- MyCity: the worn clothes, in the slots around the character (Inventory.GetClothing), and the clothes the
+	-- character owns, in the « Vêtements » tab (Inventory.GetDressing). Clothes still in the character's own slots
+	-- (an old backup given back, a tab that was full at login) go to the tab first.
 	local clothing = Inventory.GetClothing(left)
+	Inventory.MoveClothesToDressing(left)
+	local dressing = Inventory.GetDressing(left)
+
+	-- MyCity: the other side's clothes tab (a storage's or a trash's; a searched player's « Vêtements », read-only):
+	-- whoever has it open gets its changes until they close it (OxInventory:closeInventory)
+	local rightClothes = right and Inventory.OpenClothesTab(left)
+
+	if rightClothes then
+		rightClothes.openedBy[left.id] = true
+		left.openClothes = rightClothes.id
+	end
 
 	return {
 		id = left.id,
@@ -224,6 +243,13 @@ local function openInventory(source, invType, data, ignoreSecurityChecks)
 			type = 'clothing',
 			slots = clothing.slots,
 			items = clothing.items
+		},
+		dressing = dressing and {
+			id = dressing.id,
+			label = dressing.label,
+			type = 'dressing',
+			slots = dressing.slots,
+			items = dressing.items
 		}
 	}, right and {
 		id = right.id,
@@ -234,7 +260,15 @@ local function openInventory(source, invType, data, ignoreSecurityChecks)
 		maxWeight = right.maxWeight,
 		items = right.items,
 		coords = closestCoords or right.coords,
-		distance = right.distance
+		distance = right.distance,
+		clothes = rightClothes and {
+			id = rightClothes.id,
+			label = rightClothes.label,
+			type = 'clothes',
+			slots = rightClothes.slots,
+			items = rightClothes.items,
+			readOnly = right.player ~= nil or nil
+		}
 	}
 end
 

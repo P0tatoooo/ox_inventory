@@ -6,7 +6,8 @@ import { DurabilityBar } from '../utils/WeightBar';
 import { onDrop } from '../../dnd/onDrop';
 import { onBuy } from '../../dnd/onBuy';
 import { Items } from '../../store/items';
-import { canCraftItem, canPurchaseItem, getItemUrl, isSlotWithItem } from '../../helpers';
+import { canCraftItem, canPurchaseItem, canPutClothesAcross, getItemUrl, isSlotWithItem } from '../../helpers';
+import { store } from '../../store';
 import { onUse } from '../../dnd/onUse';
 import { Locale } from '../../store/locale';
 import { onCraft } from '../../dnd/onCraft';
@@ -22,10 +23,12 @@ interface SlotProps {
   inventoryType: Inventory['type'];
   inventoryGroups: Inventory['groups'];
   item: Slot;
+  /** MyCity: shown only (a searched player's « Vêtements »): no drag, no drop, no click */
+  readOnly?: boolean;
 }
 
 const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> = (
-  { item, inventoryId, inventoryType, inventoryGroups },
+  { item, inventoryId, inventoryType, inventoryGroups, readOnly },
   ref
 ) => {
   const manager = useDragDropManager();
@@ -33,8 +36,9 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
   const timerRef = useRef<number | null>(null);
 
   const canDrag = useCallback(() => {
+    if (readOnly) return false;
     return canPurchaseItem(item, { type: inventoryType, groups: inventoryGroups }) && canCraftItem(item, inventoryType);
-  }, [item, inventoryType, inventoryGroups]);
+  }, [item, inventoryType, inventoryGroups, readOnly]);
 
   const [{ isDragging }, drag] = useDrag<DragSource, void, { isDragging: boolean }>(
     () => ({
@@ -79,11 +83,12 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
         }
       },
       canDrop: (source) =>
+        !readOnly &&
         (source.item.slot !== item.slot || source.inventory !== inventoryType) &&
         inventoryType !== InventoryType.SHOP &&
         inventoryType !== InventoryType.CRAFTING,
     }),
-    [inventoryType, item]
+    [inventoryType, item, readOnly]
   );
 
   useNuiEvent('refreshSlots', (data: { items?: ItemsPayload | ItemsPayload[] }) => {
@@ -121,19 +126,29 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     dispatch(closeTooltip());
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (event.ctrlKey && isSlotWithItem(item) && inventoryType !== 'shop' && inventoryType !== 'crafting') {
+    if (readOnly) return;
+    if (event.ctrlKey && isSlotWithItem(item) && inventoryType === 'dressing') {
+      // MyCity: from the « Vêtements » tab, ctrl + click puts it in the other side's clothes tab (a storage's), or
+      // on (as a double-click) when there is none
+      if (canPutClothesAcross(store.getState().inventory)) onDrop({ item: item, inventory: inventoryType });
+      else fetchNui('clothingWear', item.slot);
+    } else if (event.ctrlKey && isSlotWithItem(item) && inventoryType !== 'shop' && inventoryType !== 'crafting') {
       onDrop({ item: item, inventory: inventoryType });
     } else if (event.altKey && isSlotWithItem(item) && inventoryType === 'player') {
       onUse(item);
     }
   };
 
-  // MyCity: a double-click puts a piece of clothing / an outfit / a bulletproof vest on (from the inventory: its use) or takes it off
-  // (from the slots around the character: MyCity_Appearance server takeOffSlot)
+  // MyCity: a double-click puts a piece of clothing / an outfit / a bulletproof vest on (from the inventory: its use; from
+  // the « Vêtements » tab: MyCity_Appearance server wearFromDressing) or takes it off (from the slots around the
+  // character: MyCity_Appearance server takeOffSlot)
   const handleDoubleClick = () => {
-    if (!isSlotWithItem(item) || (item.name !== 'clothing' && item.name !== 'outfit' && item.name !== 'bulletproof')) return;
+    if (readOnly || !isSlotWithItem(item) || (item.name !== 'clothing' && item.name !== 'outfit' && item.name !== 'bulletproof')) return;
     dispatch(closeTooltip());
     if (inventoryType === 'clothing') fetchNui('clothingTakeOff', item.slot);
+    else if (inventoryType === 'dressing') fetchNui('clothingWear', item.slot);
+    // a storage's clothes tab: into the player's own
+    else if (inventoryType === 'clothes') onDrop({ item: item, inventory: inventoryType });
     else if (inventoryType === 'player') onUse(item);
   };
 
@@ -195,7 +210,8 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
     worn && 'mc-inv-slot--bare',
     isOver && 'mc-inv-slot--over',
     isDragging && 'mc-inv-slot--dragging',
-    !available && 'mc-inv-slot--off',
+    // MyCity: a searched player's « Vêtements »: shown, cannot be taken (the kit's grey slot)
+    (!available || (readOnly && filled)) && 'mc-inv-slot--off',
   ]
     .filter(Boolean)
     .join(' ');
@@ -228,10 +244,11 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
           <div className="mc-inv-slot-top">
             {hotkey && <span className="mc-inv-slot-key">{item.slot}</span>}
             {/* its weight on the top left (after the hotbar key), how many and its price on the top right */}
-            {!worn && getWeight(item.weight) && (
+            {!worn && inventoryType !== 'dressing' && inventoryType !== 'clothes' && getWeight(item.weight) && (
               <span className="mc-inv-pill mc-inv-pill--dim">{getWeight(item.weight)}</span>
             )}
-            {!worn && (
+            {/* the « Vêtements » tab: one piece a slot, no count */}
+            {!worn && inventoryType !== 'dressing' && inventoryType !== 'clothes' && (
               <div className="mc-inv-slot-pills">
                 {getQuantity(item) && <span className="mc-inv-pill">{getQuantity(item)}</span>}
                 {getPrice(item)}

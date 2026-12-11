@@ -21,10 +21,15 @@ export const refreshSlotsReducer: CaseReducer<State, PayloadAction<Payload>> = (
     Object.values(action.payload.items)
       .filter((data) => !!data)
       .forEach((data) => {
-        // MyCity: the worn clothes are told apart by their inventory id (clothing:<citizenid>)
+        // MyCity: the worn clothes and the « Vêtements » tab are told apart by their inventory id
+        // (clothing:<citizenid>, dressing:<citizenid>)
         const targetInventory = data.inventory
           ? data.inventory === state.clothingInventory.id
             ? state.clothingInventory
+            : data.inventory === state.dressingInventory.id
+            ? state.dressingInventory
+            : data.inventory === state.rightClothesInventory.id
+            ? state.rightClothesInventory
             : data.inventory !== InventoryType.PLAYER
             ? state.rightInventory
             : state.leftInventory
@@ -41,6 +46,10 @@ export const refreshSlotsReducer: CaseReducer<State, PayloadAction<Payload>> = (
           const saved =
             targetInventory === state.clothingInventory
               ? history.clothingInventory
+              : targetInventory === state.dressingInventory
+              ? history.dressingInventory
+              : targetInventory === state.rightClothesInventory
+              ? history.rightClothesInventory
               : targetInventory === state.rightInventory
               ? history.rightInventory
               : history.leftInventory;

@@ -13,25 +13,31 @@ export const setupInventoryReducer: CaseReducer<
   const { leftInventory, rightInventory } = action.payload;
   const curTime = Math.floor(Date.now() / 1000);
 
-  // MyCity: the worn clothes come with the player's inventory (server.lua openInventory)
-  const clothing = leftInventory?.clothing;
-  if (clothing)
-    state.clothingInventory = {
-      ...clothing,
-      items: Array.from(Array(clothing.slots), (_, index) => {
-        const item = Object.values(clothing.items || {}).find((item) => item?.slot === index + 1) || {
-          slot: index + 1,
-        };
+  // MyCity: the worn clothes and the « Vêtements » tab come with the player's inventory (server.lua openInventory)
+  const sideInventory = (side: Inventory): Inventory => ({
+    ...side,
+    items: Array.from(Array(side.slots), (_, index) => {
+      const item = Object.values(side.items || {}).find((item) => item?.slot === index + 1) || {
+        slot: index + 1,
+      };
 
-        if (!item.name) return item;
+      if (!item.name) return item;
 
-        if (typeof Items[item.name] === 'undefined') {
-          getItemData(item.name);
-        }
+      if (typeof Items[item.name] === 'undefined') {
+        getItemData(item.name);
+      }
 
-        return item;
-      }),
-    };
+      return item;
+    }),
+  });
+
+  if (leftInventory?.clothing) state.clothingInventory = sideInventory(leftInventory.clothing);
+  if (leftInventory?.dressing) state.dressingInventory = sideInventory(leftInventory.dressing);
+  // the other side's clothes tab comes with it, or there is none (a shop, the ground, a bag)
+  if (rightInventory)
+    state.rightClothesInventory = rightInventory.clothes
+      ? sideInventory(rightInventory.clothes)
+      : { id: '', type: 'clothes', slots: 0, items: [] };
 
   if (leftInventory)
     state.leftInventory = {

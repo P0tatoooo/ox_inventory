@@ -24,6 +24,9 @@ shared = {
 shared.dropslots = GetConvarInt('inventory:dropslots', shared.playerslots)
 -- MyCity: the worn clothes, one slot per category (MyCity_Appearance shared/clothingslots.lua), the outfit last
 shared.clothingslots = 16
+-- MyCity: a « Vêtements » tab (the clothes a character owns and does not wear; a storage's or a trash's clothes):
+-- as many slots as a player's inventory can have at most (inventory:slots 15, +10 with strength, CoreV2 Skills)
+shared.dressingslots = 25
 shared.dropweight = GetConvarInt('inventory:dropslotcount', shared.playerweight)
 
 do

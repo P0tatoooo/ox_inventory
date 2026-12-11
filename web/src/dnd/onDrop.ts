@@ -8,7 +8,12 @@ import { Items } from '../store/items';
 export const onDrop = (source: DragSource, target?: DropTarget) => {
   const { inventory: state } = store.getState();
 
-  const { sourceInventory, targetInventory } = getTargetInventory(state, source.inventory, target?.inventory);
+  const { sourceInventory, targetInventory } = getTargetInventory(
+    state,
+    source.inventory,
+    target?.inventory,
+    source.item.name
+  );
 
   const sourceSlot = sourceInventory.items[source.item.slot - 1] as SlotWithItem;
 

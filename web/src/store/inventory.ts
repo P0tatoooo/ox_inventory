@@ -30,6 +30,18 @@ const initialState: State = {
     slots: 0,
     items: [],
   },
+  dressingInventory: {
+    id: '',
+    type: 'dressing',
+    slots: 0,
+    items: [],
+  },
+  rightClothesInventory: {
+    id: '',
+    type: 'clothes',
+    slots: 0,
+    items: [],
+  },
   additionalMetadata: new Array(),
   itemAmount: 0,
   shiftPressed: false,
@@ -77,6 +89,8 @@ export const inventorySlice = createSlice({
         leftInventory: current(state.leftInventory),
         rightInventory: current(state.rightInventory),
         clothingInventory: current(state.clothingInventory),
+        dressingInventory: current(state.dressingInventory),
+        rightClothesInventory: current(state.rightClothesInventory),
       };
     });
     builder.addMatcher(isFulfilled, (state) => {
@@ -87,6 +101,8 @@ export const inventorySlice = createSlice({
         state.leftInventory = state.history.leftInventory;
         state.rightInventory = state.history.rightInventory;
         state.clothingInventory = state.history.clothingInventory;
+        state.dressingInventory = state.history.dressingInventory;
+        state.rightClothesInventory = state.history.rightClothesInventory;
       }
       state.isBusy = false;
     });
@@ -107,6 +123,8 @@ export const {
 export const selectLeftInventory = (state: RootState) => state.inventory.leftInventory;
 export const selectRightInventory = (state: RootState) => state.inventory.rightInventory;
 export const selectClothingInventory = (state: RootState) => state.inventory.clothingInventory;
+export const selectDressingInventory = (state: RootState) => state.inventory.dressingInventory;
+export const selectRightClothesInventory = (state: RootState) => state.inventory.rightClothesInventory;
 export const selectItemAmount = (state: RootState) => state.inventory.itemAmount;
 export const selectIsBusy = (state: RootState) => state.inventory.isBusy;
 
