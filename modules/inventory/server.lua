@@ -2945,7 +2945,8 @@ local function registerStash(name, label, slots, maxWeight, owner, groups, coord
 				stash.owner = (owner and owner ~= true) and stash.owner or owner
 				stash.slots = slots or stash.slots
 				stash.maxWeight = maxWeight or stash.maxWeight
-				stash.groups = groups or stash.groups
+				-- MyCity: groups = false clears them (MyCity_RealEstate storage given back to a player)
+				if groups == false then stash.groups = nil else stash.groups = groups or stash.groups end
 				stash.coords = coords or stash.coords
 
 				if stash.decayMultiplier ~= decayMultiplier then
@@ -2963,7 +2964,7 @@ local function registerStash(name, label, slots, maxWeight, owner, groups, coord
 		owner = owner,
 		slots = slots,
 		maxWeight = maxWeight,
-		groups = groups,
+		groups = groups or nil,
 		coords = coords,
 		decayMultiplier = decayMultiplier
 	}

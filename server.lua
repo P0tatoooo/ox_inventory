@@ -120,6 +120,10 @@ local function openInventory(source, invType, data, ignoreSecurityChecks)
 
 		if invType == 'stash' then
 			right = Inventory(data, left)
+			-- MyCity: a forced open of a registered stash locked to groups the player is not in (MyCity_RealEstate
+			-- job/gang storage opened by police or an admin) loads it without the group check, instead of
+			-- re-registering it below as "Inventaire", which dropped its groups, label and weight for everyone.
+			if not right and ignoreSecurityChecks then right = Inventory(data) end
 			if not right and ignoreSecurityChecks then
 				exports.ox_inventory:RegisterStash(data, "Inventaire", 500, 1000000000, false)
 				right = Inventory(data, left)
