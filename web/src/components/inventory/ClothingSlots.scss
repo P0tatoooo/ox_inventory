@@ -29,6 +29,18 @@ $clothingSlotsPerColumn: 8;
     align-items: stretch;
   }
 
+  // the middle, over the character: a drop there puts the piece on (ClothingSlots.tsx PedDropZone); it takes the
+  // pointer only while a piece it can put on is carried
+  &__ped {
+    flex: 1;
+    margin: 0 $clothingSlotGap;
+    pointer-events: none;
+
+    &--active {
+      pointer-events: auto;
+    }
+  }
+
   &__column {
     display: flex;
     flex-direction: column;

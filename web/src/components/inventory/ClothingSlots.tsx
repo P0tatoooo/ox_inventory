@@ -1,9 +1,12 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { useAppSelector } from '../../store';
+import { useDragLayer, useDrop } from 'react-dnd';
+import { useAppDispatch, useAppSelector } from '../../store';
 import { selectClothingInventory } from '../../store/inventory';
-import { Inventory } from '../../typings';
+import { closeTooltip } from '../../store/tooltip';
+import { DragSource, Inventory } from '../../typings';
 import { isSlotWithItem } from '../../helpers';
 import { fetchNui } from '../../utils/fetchNui';
+import { onUse } from '../../dnd/onUse';
 import InventorySlot from './InventorySlot';
 import './ClothingSlots.scss';
 import {
@@ -110,6 +113,48 @@ const Column: React.FC<{ defs: ClothingSlotDef[]; inventory: Inventory; classNam
 );
 
 /**
+ * What dropped on the character itself is put on, in its own slot: a piece or an outfit from the « Vêtements » tab
+ * (MyCity_Appearance server wearFromDressing, which knows the slot), a bulletproof vest from the inventory (its use).
+ */
+const wearable = (source: DragSource | null) =>
+  !!source?.item &&
+  ((source.inventory === 'dressing' && (source.item.name === 'clothing' || source.item.name === 'outfit')) ||
+    (source.inventory === 'player' && source.item.name === 'bulletproof'));
+
+/**
+ * The middle between the two columns, over the character: a drop there puts the piece on, as on its slot. It lets the
+ * clicks through, and takes the pointer only while something it can put on is carried (the drag backend finds its
+ * targets under the pointer, and skips what has `pointer-events: none`).
+ */
+const PedDropZone: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const carrying = useDragLayer((monitor) => monitor.isDragging() && wearable(monitor.getItem<DragSource>()));
+
+  const [{ over }, drop] = useDrop<DragSource, void, { over: boolean }>(() => ({
+    accept: 'SLOT',
+    collect: (monitor) => ({ over: monitor.isOver() && monitor.canDrop() }),
+    canDrop: (source) => wearable(source),
+    drop: (source) => {
+      dispatch(closeTooltip());
+      if (source.inventory === 'dressing') fetchNui('clothingWear', source.item.slot);
+      else onUse(source.item);
+    },
+  }));
+
+  // MyCity_UI's drop area (.mc-inv-drop): lit (--over) while a piece is carried over the character
+  const className = [
+    'mc-inv-drop',
+    'clothing-slots__ped',
+    carrying && 'clothing-slots__ped--active',
+    carrying && over && 'mc-inv-drop--over',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return <div ref={drop} className={className} />;
+};
+
+/**
  * Where the player's inventory beside it is drawn: from the top of its panel to the bottom of the buttons under it
  * (its wrapper is the whole screen's height, the two centred in it). The columns take that place exactly, so their
  * top and bottom line up with the inventory's; the slots' size follows (ClothingSlots.scss).
@@ -152,6 +197,7 @@ export const ClothingSlots: React.FC = () => {
     <div className="clothing-slots" ref={ref} style={style}>
       <div className="clothing-slots__sides">
         <Column defs={LEFT} inventory={inventory} className="clothing-slots__column" />
+        <PedDropZone />
         <Column defs={RIGHT} inventory={inventory} className="clothing-slots__column" />
       </div>
     </div>
