@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useDragLayer, useDrop } from 'react-dnd';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { selectClothingInventory } from '../../store/inventory';
@@ -6,6 +6,7 @@ import { closeTooltip } from '../../store/tooltip';
 import { DragSource, Inventory } from '../../typings';
 import { isSlotWithItem } from '../../helpers';
 import { fetchNui } from '../../utils/fetchNui';
+import useNuiEvent from '../../hooks/useNuiEvent';
 import { onUse } from '../../dnd/onUse';
 import InventorySlot from './InventorySlot';
 import './ClothingSlots.scss';
@@ -14,6 +15,7 @@ import {
   BraceletIcon,
   DecalsIcon,
   EarIcon,
+  EyeIcon,
   GlassesIcon,
   GlovesIcon,
   HatIcon,
@@ -33,10 +35,16 @@ import {
  * MyCity: the clothes the player wears, as items, in slots around the character (the inventory `clothing:<citizenid>`,
  * Inventory.GetClothing). The slot numbers are the categories of MyCity_Appearance's shared/clothingslots.lua: an item
  * dropped on a slot puts the piece on, one dragged out takes it off; the server refuses a piece in the wrong slot.
- * A worn piece has a lock at its top right: locked (its metadata.locked), no outfit takes it off, it is worn over it
- * (MyCity_Appearance server lockSlot).
+ * A worn piece has a lock at its top left: locked (its metadata.locked), no outfit takes it off, it is worn over it
+ * (MyCity_Appearance server lockSlot). The outfit worn shows its pieces as ghosts in their empty slots, an eye at the
+ * top right of each: that piece taken off / put back while the outfit stays on (MyCity_Appearance server
+ * toggleOutfitPiece, the outfit's metadata.hidden). The ghosts come from the server (client.lua clothingGhosts).
  */
 type ClothingSlotDef = { slot: number; label: string; icon: React.FC };
+
+// a piece of the outfit worn, in its empty slot (MyCity_Appearance outfitGhosts)
+type ClothingGhost = { slot: number; label: string; imageurl?: string; hidden?: boolean };
+type Ghosts = Record<number, ClothingGhost>;
 
 // two columns at the character's sides: the body from head to feet, then the outfit; the accessories
 const LEFT: ClothingSlotDef[] = [
@@ -61,16 +69,36 @@ const RIGHT: ClothingSlotDef[] = [
   { slot: 11, label: 'Calque', icon: DecalsIcon },
 ];
 
-const ClothingSlot: React.FC<{ def: ClothingSlotDef; inventory: Inventory }> = ({ def, inventory }) => {
+/**
+ * A piece of the outfit worn, not an item: its picture faded (MyCity_UI's ghost slot), greyed once taken off. It lies
+ * over the empty slot (whose ground it shows through), letting the drops through to it.
+ */
+const GhostSlot: React.FC<{ ghost: ClothingGhost }> = ({ ghost }) => (
+  <div
+    className={`mc-inv-slot mc-inv-slot--ghost clothing-slot__ghost${ghost.hidden ? ' mc-inv-slot--off' : ''}`}
+    style={{ backgroundImage: ghost.imageurl ? `url(${ghost.imageurl})` : 'none' }}
+  >
+    <div className="mc-inv-slot-top" />
+    <div className="mc-inv-slot-name">{ghost.label}</div>
+  </div>
+);
+
+const ClothingSlot: React.FC<{ def: ClothingSlotDef; inventory: Inventory; ghost?: ClothingGhost }> = ({
+  def,
+  inventory,
+  ghost,
+}) => {
   const item = inventory.items[def.slot - 1] || { slot: def.slot };
   const worn = isSlotWithItem(item);
+  // a piece worn over the outfit hides its ghost (the server sends none for it; this covers the moment between)
+  const shownGhost = !worn ? ghost : undefined;
   // pieces only: an outfit is what the lock keeps out, a bulletproof vest never goes into one
   const lockable = worn && item.name === 'clothing';
   const locked = lockable && item.metadata?.locked === true;
 
   return (
     <div className="clothing-slot">
-      {!worn && (
+      {!worn && !shownGhost && (
         <div className="mc-inv-slot-empty">
           <def.icon />
           <span>{def.label}</span>
@@ -82,6 +110,7 @@ const ClothingSlot: React.FC<{ def: ClothingSlotDef; inventory: Inventory }> = (
         inventoryGroups={inventory.groups}
         inventoryId={inventory.id}
       />
+      {shownGhost && <GhostSlot ghost={shownGhost} />}
       {lockable && (
         <button
           type="button"
@@ -96,21 +125,56 @@ const ClothingSlot: React.FC<{ def: ClothingSlotDef; inventory: Inventory }> = (
           <LockIcon open={!locked} />
         </button>
       )}
+      {shownGhost && (
+        <button
+          type="button"
+          className={`mc-inv-slot-eye${shownGhost.hidden ? ' mc-inv-slot-eye--on' : ''}`}
+          title={shownGhost.hidden ? 'Remettre cette pièce de la tenue' : 'Enlever cette pièce de la tenue'}
+          onMouseDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            fetchNui('clothingGhostToggle', def.slot);
+          }}
+        >
+          <EyeIcon off={shownGhost.hidden} />
+        </button>
+      )}
     </div>
   );
 };
 
-const Column: React.FC<{ defs: ClothingSlotDef[]; inventory: Inventory; className: string }> = ({
+const Column: React.FC<{ defs: ClothingSlotDef[]; inventory: Inventory; ghosts: Ghosts; className: string }> = ({
   defs,
   inventory,
+  ghosts,
   className,
 }) => (
   <div className={className}>
     {defs.map((def) => (
-      <ClothingSlot key={def.slot} def={def} inventory={inventory} />
+      <ClothingSlot key={def.slot} def={def} inventory={inventory} ghost={ghosts[def.slot]} />
     ))}
   </div>
 );
+
+const toGhosts = (list: unknown): Ghosts => {
+  const ghosts: Ghosts = {};
+  // an empty Lua table may come as {} rather than []
+  if (Array.isArray(list)) list.forEach((ghost: ClothingGhost) => ghost && (ghosts[ghost.slot] = ghost));
+  return ghosts;
+};
+
+/** The outfit's ghosts: asked once a clothing inventory is shown (another character: asked again), then pushed. */
+const useGhosts = (inventoryId: string) => {
+  const [ghosts, setGhosts] = useState<Ghosts>({});
+  useNuiEvent<unknown>('setClothingGhosts', (list) => setGhosts(toGhosts(list)));
+  useEffect(() => {
+    if (!inventoryId) return;
+    fetchNui<unknown>('clothingGhosts')
+      .then((list) => setGhosts(toGhosts(list)))
+      .catch(() => {});
+  }, [inventoryId]);
+  return ghosts;
+};
 
 /**
  * What dropped on the character itself is put on, in its own slot: a piece or an outfit from the « Vêtements » tab
@@ -189,6 +253,7 @@ export const ClothingSlots: React.FC = () => {
   const inventory = useAppSelector(selectClothingInventory);
   const ref = useRef<HTMLDivElement>(null);
   const style = useSideBox(ref);
+  const ghosts = useGhosts(inventory.id);
 
   // not received yet (or a ped that has none): the space stays free for the character
   if (!inventory.id || inventory.items.length === 0) return <div className="clothing-slots" ref={ref} style={style} />;
@@ -196,9 +261,9 @@ export const ClothingSlots: React.FC = () => {
   return (
     <div className="clothing-slots" ref={ref} style={style}>
       <div className="clothing-slots__sides">
-        <Column defs={LEFT} inventory={inventory} className="clothing-slots__column" />
+        <Column defs={LEFT} inventory={inventory} ghosts={ghosts} className="clothing-slots__column" />
         <PedDropZone />
-        <Column defs={RIGHT} inventory={inventory} className="clothing-slots__column" />
+        <Column defs={RIGHT} inventory={inventory} ghosts={ghosts} className="clothing-slots__column" />
       </div>
     </div>
   );

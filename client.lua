@@ -1873,6 +1873,42 @@ RegisterNUICallback('clothingLock', function(slot, cb)
 	if type(slot) == 'number' then TriggerServerEvent('MyCity_Appearance:server:lockSlot', slot) end
 end)
 
+-- MyCity: the pieces of the outfit worn, shown as ghosts in their empty slots around the character, each with an eye
+-- that takes it off / puts it back (MyCity_Appearance outfitGhosts, pushed on every change to the clothes; asked once
+-- when the page wants them before any push, after a restart of this resource)
+local clothingGhosts
+
+RegisterNetEvent('ox_inventory:setClothingGhosts', function(ghosts)
+	clothingGhosts = type(ghosts) == 'table' and ghosts or {}
+	SendNUIMessage({ action = 'setClothingGhosts', data = clothingGhosts })
+end)
+
+-- another character: asked again
+RegisterNetEvent('QBCore:Client:OnPlayerUnload', function() clothingGhosts = nil end)
+
+RegisterNUICallback('clothingGhosts', function(_, cb)
+	if not clothingGhosts and GetResourceState('MyCity_Appearance') == 'started' then
+		-- at most 5 s (MyCity_Appearance still starting: no answer); the next push brings them anyway
+		local answer = promise.new()
+		local answered = false
+		lib.callback('MyCity_Appearance:server:clothingGhosts', false, function(list)
+			if not answered then answered = true answer:resolve(list) end
+		end)
+		SetTimeout(5000, function()
+			if not answered then answered = true answer:resolve(nil) end
+		end)
+		local ghosts = Citizen.Await(answer)
+		-- a push may have come meanwhile: it is the newer one
+		if not clothingGhosts then clothingGhosts = type(ghosts) == 'table' and ghosts or {} end
+	end
+	cb(clothingGhosts or {})
+end)
+
+RegisterNUICallback('clothingGhostToggle', function(slot, cb)
+	cb(1)
+	if type(slot) == 'number' then TriggerServerEvent('MyCity_Appearance:server:toggleOutfitPiece', slot) end
+end)
+
 -- MyCity: a double-click (or ctrl + click) in the « Vêtements » tab puts that piece / outfit on (MyCity_Appearance)
 RegisterNUICallback('clothingWear', function(slot, cb)
 	cb(1)

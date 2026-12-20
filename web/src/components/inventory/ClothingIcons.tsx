@@ -132,3 +132,22 @@ export const LockIcon: React.FC<{ open?: boolean }> = ({ open }) => (
     <path d={open ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4'} />
   </svg>
 );
+
+// the eye of an outfit piece's ghost (ClothingSlots): open = worn, crossed = taken off (MyCity_UI's eye / eyeOff)
+export const EyeIcon: React.FC<{ off?: boolean }> = ({ off }) => (
+  <svg {...iconProps} strokeWidth={2}>
+    {off ? (
+      <>
+        <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+        <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+        <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+        <path d="m2 2 20 20" />
+      </>
+    ) : (
+      <>
+        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    )}
+  </svg>
+);

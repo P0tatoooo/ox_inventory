@@ -2,7 +2,8 @@
 // its middle by the game (client.lua CreatePedScreen). Two columns of eight at its edges; the middle stays empty
 // and lets the clicks through. The box is as tall as the inventory beside it (ClothingSlots.tsx measures it: same
 // top, same bottom), and eight square slots and their gaps fill that height exactly.
-// Layout only: a slot is MyCity_UI's .mc-inv-slot--bare, its empty label .mc-inv-slot-empty, its lock .mc-inv-slot-lock.
+// Layout only: a slot is MyCity_UI's .mc-inv-slot--bare, its empty label .mc-inv-slot-empty, its lock .mc-inv-slot-lock;
+// a piece of the outfit worn is a .mc-inv-slot--ghost over the empty slot, its eye .mc-inv-slot-eye.
 $clothingSlotGap: .8vh;
 $clothingSlotsPerColumn: 8;
 
@@ -65,5 +66,12 @@ $clothingSlotsPerColumn: 8;
     width: 100%;
     height: 100%;
     background-size: 75%;
+  }
+
+  // the outfit's piece, over the empty slot: the drops go through to it (only its eye takes the mouse)
+  .clothing-slot__ghost {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
 }
