@@ -3183,6 +3183,27 @@ return {
 		close = false,
 	},
 
+	["rawdiamond"] = {
+		label = "Diamant Brut",
+		weight = 100,
+		stack = true,
+		close = false,
+	},
+
+	["rawruby"] = {
+		label = "Rubis Brut",
+		weight = 100,
+		stack = true,
+		close = false,
+	},
+
+	["rawemerald"] = {
+		label = "Émeraude Brute",
+		weight = 100,
+		stack = true,
+		close = false,
+	},
+
 	["carbon"] = {
 		label = "Carbone",
 		weight = 300,
