@@ -954,6 +954,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'ng_proc_coffee_01a', z = -0.075 },
 			export = 'MyCity_CoreV2.drinkAlcohol'
 		}
 	},
@@ -982,6 +983,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_sanpeagrumes', z = -0.052 },
 			export = 'MyCity_CoreV2.drinkAlcohol'
 		}
 	},
@@ -996,6 +998,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_fruit', z = -0.112 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 		}
 	},
@@ -1024,6 +1027,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_applefresh', z = -0.07 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 		}
 	},
@@ -1038,6 +1042,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_bloodylary', z = -0.072 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 		}
 	},
@@ -1351,12 +1356,13 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_sexandthedivin', z = -0.05 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 30
 		}
 	},
 	['whiskycocacocktail'] = {
-		label = 'Whisy-Coca',
+		label = 'Whisky-Coca',
 		weight = 750,
 		stack = true,
 		close = true,
@@ -1365,6 +1371,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_whiskycoca', z = -0.046 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 30
 		}
@@ -1380,6 +1387,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_graveyard', z = -0.05 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 90
 		}
@@ -1423,6 +1431,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_orgasm', z = -0.078 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 60
 		}
@@ -1496,6 +1505,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_cosmopolitan', z = -0.078 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 60
 		}
@@ -1511,12 +1521,13 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_greenpixie', z = -0.075 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 30
 		}
 	},
 
-	['rosantococktail'] = {
+	['blackjackcocktail'] = {
 		label = 'BlackJack',
 		weight = 750,
 		stack = true,
@@ -1526,6 +1537,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_blackjack', z = -0.075 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 30
 		}
@@ -1541,6 +1553,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_irishcoffee', z = -0.085 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 30
 		}
@@ -1556,12 +1569,13 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_zombie', z = -0.112 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 60
 		}
 	},
 
-	['slayercocktail'] = {
+	['divinslayercocktail'] = {
 		label = 'Divin Slayer',
 		weight = 750,
 		stack = true,
@@ -1571,6 +1585,7 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
+			glass = { model = 'mc_ga_drink_divinslayer', z = -0.078 },
 			export = 'MyCity_CoreV2.drinkAlcohol',
 			alcohol = 60
 		}
