@@ -312,10 +312,15 @@ local function loadInventoryData(data, player)
 				end
 			end
 
-			inventory = Inventories[owner and ('%s:%s'):format(stash.name, owner) or stash.name]
+			local stashId = owner and ('%s:%s'):format(stash.name, owner) or stash.name
+			inventory = Inventories[stashId]
 
 			if not inventory then
-				inventory = Inventory.Create(stash.name, stash.label or stash.name, 'stash', stash.slots, 0, stash.maxWeight, owner, nil, stash.groups, nil, stash.decayMultiplier)
+				-- MyCity: loaded once, or what is added during a second load is lost with the first copy
+				inventory = Inventory.LoadOnce(stashId, function()
+					return Inventory.Create(stash.name, stash.label or stash.name, 'stash', stash.slots, 0, stash.maxWeight, owner, nil, stash.groups, nil, stash.decayMultiplier)
+				end)
+				if not inventory then return false end
 			end
 		end
 	end
@@ -1915,6 +1920,10 @@ lib.callback.register('ox_inventory:swapItems', function(source, data)
         end
 
         if data.toType == 'newdrop' then
+			-- MyCity: dropItem takes from the player's own slots and tells the hooks so. A forged drop from another
+			-- inventory (a stash) copied the item and got past what its hooks refuse.
+			if fromInventory ~= playerInventory then return false end
+
             return dropItem(source, playerInventory, fromData, data)
         end
 

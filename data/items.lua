@@ -3191,13 +3191,6 @@ return {
 		close = false,
 	},
 
-    ["crackedironore"] = {
-		label = "Minerai de Fer Fissuré",
-		weight = 300,
-		stack = true,
-		close = false,
-	},
-
 	["rawdiamond"] = {
 		label = "Diamant Brut",
 		weight = 100,
