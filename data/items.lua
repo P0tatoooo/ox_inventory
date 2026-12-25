@@ -162,10 +162,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'prop_taymckenzienz_popcorn',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'popcorn'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -182,10 +183,11 @@ return {
                 status = { hunger = 25 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_salami_slice',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.148, y = 0.025, z = 0.012 },
+                    rot = { x = -3.3, y = -134.0, z = -175.3 },
+                    order = 2
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -202,10 +204,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_crisps_bowl',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'fingers'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -222,10 +225,10 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
-					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    model = 'bzzz_foodpack_donut001',
+					bone = 60309,
+                    pos = { x = 0.000, y = -0.030, z = -0.010 },
+                    rot = { x = 10.0, y = 0.0, z = -1.0 }
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -241,10 +244,12 @@ return {
                 status = { hunger = 50 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_burger_bleeder',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.108, y = 0.007, z = 0.087 },
+                    rot = { x = -9.4, y = -120.8, z = -160.9 },
+                    order = 2,
+                    eat = 'burger'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -259,10 +264,12 @@ return {
                 status = { hunger = 50 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_burger_meatfree',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.106, y = 0.007, z = 0.088 },
+                    rot = { x = -9.4, y = -120.8, z = -160.9 },
+                    order = 2,
+                    eat = 'burger'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -278,10 +285,12 @@ return {
                 status = { hunger = 50 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_burger_chicken',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.103, y = 0.005, z = 0.090 },
+                    rot = { x = -9.4, y = -120.8, z = -160.9 },
+                    order = 2,
+                    eat = 'burger'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -297,10 +306,12 @@ return {
                 status = { hunger = 50 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_burger_baconator',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.103, y = 0.005, z = 0.090 },
+                    rot = { x = -9.4, y = -120.8, z = -160.9 },
+                    order = 2,
+                    eat = 'burger'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -316,10 +327,11 @@ return {
                 status = { hunger = 25 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_fruitsalad',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'bowl'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -334,10 +346,10 @@ return {
                 status = { hunger = 25 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'bzzz_icecream_chocolate',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.140, y = 0.030, z = 0.010 },
+                    rot = { x = 85.0, y = 70.0, z = -203.0 }
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -352,10 +364,11 @@ return {
                 status = { hunger = 25 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_waffle',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.138, y = 0.005, z = 0.023 },
+                    rot = { x = -3.3, y = -134.0, z = -175.3 },
+                    order = 2
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -370,10 +383,11 @@ return {
                 status = { hunger = 25 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_waffle_choc',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.138, y = 0.005, z = 0.023 },
+                    rot = { x = -3.3, y = -134.0, z = -175.3 },
+                    order = 2
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -390,10 +404,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_fries_box_full',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'fries'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -410,10 +425,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
-					bone = 60309,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    model = 'mc_ki_fries_cheddar',
+					bone = 18905,
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'fries'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -430,10 +446,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
-					bone = 60309,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    model = 'mc_ki_fries_bacon',
+					bone = 18905,
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'fries'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -449,10 +466,12 @@ return {
                 status = { hunger = 50 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_burger_sandy',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.104, y = 0.006, z = 0.089 },
+                    rot = { x = -9.4, y = -120.8, z = -160.9 },
+                    order = 2,
+                    eat = 'burger'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -468,10 +487,12 @@ return {
                 status = { hunger = 50 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_burger_paleto',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.100, y = 0.004, z = 0.092 },
+                    rot = { x = -9.4, y = -120.8, z = -160.9 },
+                    order = 2,
+                    eat = 'burger'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -487,10 +508,11 @@ return {
                 status = { hunger = 50 },
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_skewer',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.155, y = 0.055, z = 0.034 },
+                    rot = { x = 3.3, y = 134.0, z = 4.7 },
+                    order = 2
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -507,10 +529,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_mash',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'bowl'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -527,10 +550,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_plate_ribs',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'plate'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -547,10 +571,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_plate_pork',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'plate'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -567,10 +592,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_plate_eggbacon',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'plate'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -587,10 +613,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_tiramisu',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.125, y = 0.000, z = 0.023 },
+                    rot = { x = 0.0, y = 0.0, z = -65.6 },
+                    eat = 'bowl'
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -607,10 +634,11 @@ return {
                 status = { hunger = 25},
                 anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
                 prop = {
-                    model = 'prop_cs_burger_01',
+                    model = 'mc_ki_pie_slice',
 					bone = 18905,
-                    pos = { x = 0.12, y = 0.028, z = 0.001},
-                    rot = { x = 10.0, y = 175.0, z = 0.0}
+                    pos = { x = 0.142, y = 0.015, z = 0.020 },
+                    rot = { x = -3.3, y = -134.0, z = -175.3 },
+                    order = 2
                 },
                 usetime = 2500,
 				export = 'MyCity_CoreV2.eatFood'
@@ -632,6 +660,7 @@ return {
                     rot = { x = 10.0, y = 175.0, z = 0.0}
                 },
                 usetime = 2500,
+				glass = { model = 'mc_ki_milkshake', z = -0.085 },
 				export = 'MyCity_CoreV2.drinkBeverage'
             }
         },
@@ -954,8 +983,8 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
-			glass = { model = 'ng_proc_coffee_01a', z = -0.075 },
-			export = 'MyCity_CoreV2.drinkAlcohol'
+			export = 'MyCity_CoreV2.drinkAlcohol',
+			glass = { model = 'ng_proc_coffee_01a', z = -0.075 }
 		}
 	},
 
@@ -969,7 +998,8 @@ return {
 			anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
-			export = 'MyCity_CoreV2.drinkAlcohol'
+			export = 'MyCity_CoreV2.drinkAlcohol',
+			glass = { model = 'mc_ki_cup_togo', z = -0.066 }
 		}
 	},
 
@@ -1014,6 +1044,7 @@ return {
 			prop = { model = 'prop_ld_can_01', pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
 			usetime = 2500,
 			export = 'MyCity_CoreV2.drinkAlcohol',
+			glass = { model = 'mc_ki_mug_chocolate', z = -0.060 }
 		}
 	},
 
