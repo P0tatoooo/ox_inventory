@@ -311,8 +311,8 @@ return {
 			{ name = 'healticket', price = 0 },
 			{ name = 'reparationticket', price = 0 },
 		}, locations = {
-			vec3(-550.720886, -204.145050, 38.210205),
-            vec3(-542.057129, -199.239563, 38.210205),
+			vec3(-552.34, -202.77, 38.21),
+            vec3(-572.23, -216.51, 38.21),
 		}, targets = {
 
 		}
